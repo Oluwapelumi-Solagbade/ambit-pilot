@@ -1,0 +1,7 @@
+pdf/
+results/pilot_runs.csv
+results/pilot_summary.csv
+results/pilot_findings.md
+__pycache__/
+*.pyc
+results/
