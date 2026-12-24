@@ -58,7 +58,7 @@ export ANTHROPIC_API_KEY=...          # and/or OPENAI_API_KEY
 
 python run_pilot.py --dry-run         # check items and parsing, no API calls
 python run_pilot.py --models claude-sonnet-4-5 gpt-4.1 --repeats 3
-python make_figure.py
+analyse_pilot.py
 ```
 
 Outputs land in `results/`: `pilot_runs.csv` (one row per run),
