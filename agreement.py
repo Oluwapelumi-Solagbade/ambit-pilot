@@ -179,13 +179,23 @@ def bootstrap_ci(labels, n_boot: int = 2000, seed: int = 11, alpha_level: float 
 
 # ------------------------------------------------------------------- io
 
-def load_labels(paths):
+def load_labels(paths, drops=None):
+    """Read label CSVs.
+
+    Rows whose action is not one of the four are skipped. Pass a list as
+    `drops` to find out about them: silent data loss in a labelling pipeline is
+    how a broken export goes unnoticed for a week.
+    """
     rows = []
     for p in paths:
         with open(p, newline="", encoding="utf-8") as fh:
-            for r in csv.DictReader(fh):
+            for n, r in enumerate(csv.DictReader(fh), start=2):
                 action = (r.get("action") or "").strip().lower()
                 if action not in ACTIONS:
+                    if drops is not None:
+                        drops.append({"file": Path(p).name, "line": n,
+                                      "item_id": (r.get("item_id") or "").strip(),
+                                      "action": r.get("action")})
                     continue
                 rows.append({
                     "rater": (r.get("rater") or Path(p).stem).strip(),
@@ -196,6 +206,39 @@ def load_labels(paths):
                     "wanted_more_info": (r.get("wanted_more_info") or "").strip(),
                 })
     return rows
+
+
+def chance_contested(labels):
+    """What fraction of items would look contested if raters labelled at random?
+
+    Alpha is already chance-corrected, so it needs no baseline. The contested
+    COUNT does. With two raters and four actions, a large share of items come
+    out "contested" by coincidence alone, and quoting the raw count without
+    saying so invites exactly the right objection.
+
+    For an item with m raters, under independent draws from the observed
+    marginal frequencies p_c, the probability that all m agree is sum_c p_c^m.
+    The expected contested fraction is the mean of 1 - that, over items.
+
+    Returns (expected_fraction, marginals).
+    """
+    units: dict[str, list[str]] = defaultdict(list)
+    for row in labels:
+        units[row["item_id"]].append(row["action"])
+
+    counts = Counter(row["action"] for row in labels)
+    total = sum(counts.values())
+    if not total:
+        return float("nan"), {}
+    p = {a: counts.get(a, 0) / total for a in ACTIONS}
+
+    per_item = [
+        1.0 - sum(p[a] ** len(v) for a in ACTIONS)
+        for v in units.values() if len(v) >= 2
+    ]
+    if not per_item:
+        return float("nan"), p
+    return sum(per_item) / len(per_item), p
 
 
 def per_item_table(labels):
@@ -228,10 +271,18 @@ def main():
     args = ap.parse_args()
 
     paths = [p for pat in args.csv for p in sorted(glob.glob(pat))] or args.csv
-    labels = load_labels(paths)
+    drops = []
+    labels = load_labels(paths, drops=drops)
     if not labels:
         print("no usable labels found", file=sys.stderr)
         return 1
+    if drops:
+        print(f"WARNING: dropped {len(drops)} row(s) with an unrecognised action")
+        for d in drops[:10]:
+            print(f"  {d['file']}:{d['line']} item={d['item_id']!r} "
+                  f"action={d['action']!r}")
+        if len(drops) > 10:
+            print(f"  ... and {len(drops) - 10} more")
 
     raters = sorted({r["rater"] for r in labels})
     items = sorted({r["item_id"] for r in labels})
@@ -252,7 +303,19 @@ def main():
               f"({args.boot} replicates, resampled by instruction)")
 
     con = contested_items(labels, threshold=args.threshold)
-    print(f"\nContested items: {len(con)} of {len(items)}")
+    exp, marg = chance_contested(labels)
+    obs = len(con) / len(items) if items else float("nan")
+    print(f"\nContested items: {len(con)} of {len(items)}  ({obs:.0%} observed)")
+    if exp == exp:
+        print(f"  expected under independent labelling: {exp:.0%}  "
+              f"(marginals " +
+              " ".join(f"{a}:{marg[a]:.2f}" for a in ACTIONS) + ")")
+        verdict = ("below chance, so raters agree more than coincidence"
+                   if obs < exp else
+                   "at or above chance, so this count alone shows no agreement")
+        print(f"  observed is {verdict}.")
+        print("  Alpha above is already chance-corrected; this baseline is for "
+              "the count only.")
     for c in con:
         spread = " ".join(f"{a}:{n}" for a, n in sorted(c["distribution"].items()))
         print(f"  {c['item_id']:9s} modal={c['modal_action']:9s} "

@@ -58,6 +58,8 @@ The strongest counter-argument is Edwards and Schuster, whose two-agent scaffold
 
 The likely outcome is that intervals from 20 clusters span both thresholds and the answer is carry on. The rule is pre-registered anyway: alpha at or above 0.67 with its lower bound above 0.50 shifts effort to the cross-cohort arm; below 0.40 with its upper bound below 0.50 expands the contested split. The milestone's real value is that twenty clinicians across two countries were recruited, consented and produced usable labels, and that the harness ran. Those are the things that can fail.
 
+A simulation of this rule ships with the pilot (`POWER.md`). It says two uncomfortable things. The interval straddles 0.50 wherever mean alpha lands near the line, in every design tested, so *carry on* is the modal outcome rather than an excuse. And tripling the instruction count changes the probability of a verdict by at most 0.05, so the 600-item design cannot be justified by precision on this statistic. It is justified by coverage across four task classes, three contexts per instruction and two cohorts. The contested split is a descriptive release, item by item, not an inference a power calculation could settle.
+
 ## Why this is interesting for Halluminate
 
 It is in your own data. On Westworld the best of eleven models clears 0.61 of the available credit, and your long-horizon taxonomy is led by premature discovery closure at 22.1% with affordance gap not escalated at 8.0%, in the both-judges Overall column. Your sample task plants one: an analyst writes that he lacks the information to fill out the SOW template and is told to fill out what he can. The post reports no analysis of what agents did.

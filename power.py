@@ -231,10 +231,11 @@ def write_md(rows, path, n_sims, n_boot):
     )
     if smallest:
         lines.append(
-            f"\nWhere a *proceed* verdict is available at all, the smallest design that "
-            f"reaches 80% power is **{smallest['clusters']} instructions "
-            f"({smallest['items']} items) with {smallest['raters']} raters**, at "
-            f"p = {smallest['p']:.2f}."
+            f"\nWhere a *proceed* verdict is available at all, the least costly design "
+            f"that reaches 80% power — fewest instructions first, then fewest raters — "
+            f"is **{smallest['clusters']} instructions ({smallest['items']} items) with "
+            f"{smallest['raters']} raters**, at p = {smallest['p']:.2f}. Larger designs "
+            f"in the same column reach 1.00, so this is the floor, not the best option."
         )
     lines += [
         "",

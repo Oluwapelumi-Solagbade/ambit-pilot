@@ -208,3 +208,71 @@ def test_per_item_table_reports_spread():
     t = per_item_table(d)
     assert t[0]["n"] == 2 and t[0]["share"] == pytest.approx(0.5)
     assert "act:1" in t[0]["spread"] and "ask:1" in t[0]["spread"]
+
+
+# ------------------------------------------------------ chance baseline
+
+def test_chance_contested_uniform_two_raters():
+    """Two raters, four actions, uniform marginals.
+
+    P(both agree) = sum_c p_c^2 = 4 * 0.25^2 = 0.25, so the expected contested
+    fraction is 0.75. A raw contested count of "12 of 30" therefore says
+    nothing on its own, which is the entire reason this baseline exists.
+    """
+    from agreement import chance_contested
+
+    # Eight items, two raters, every action used equally often.
+    spec = {}
+    acts = ["act", "ask", "abstain", "escalate"]
+    for k in range(8):
+        spec[f"i{k}"] = [acts[k % 4], acts[(k + 2) % 4]]
+    exp, marg = chance_contested(labels(spec))
+    assert exp == pytest.approx(0.75)
+    for a in acts:
+        assert marg[a] == pytest.approx(0.25)
+
+
+def test_chance_contested_falls_with_skewed_marginals():
+    """If almost everyone says `act`, coincidental agreement is common."""
+    from agreement import chance_contested
+
+    spec = {f"i{k}": ["act", "act"] for k in range(9)}
+    spec["i9"] = ["act", "ask"]
+    exp, _ = chance_contested(labels(spec))
+    assert exp < 0.25, "skewed marginals should make chance agreement likely"
+
+
+def test_chance_contested_falls_with_more_raters():
+    """Agreement among five raters by coincidence is rarer than among two."""
+    from agreement import chance_contested
+
+    acts = ["act", "ask", "abstain", "escalate"]
+    two = {f"i{k}": [acts[k % 4], acts[(k + 1) % 4]] for k in range(8)}
+    five = {f"i{k}": [acts[(k + j) % 4] for j in range(5)] for k in range(8)}
+    assert chance_contested(labels(five))[0] > chance_contested(labels(two))[0]
+
+
+def test_chance_contested_is_nan_without_usable_items():
+    from agreement import chance_contested
+    exp, _ = chance_contested(labels({"a": ["act"]}))
+    assert math.isnan(exp)
+
+
+# ------------------------------------------------------- dropped rows
+
+def test_load_labels_reports_what_it_dropped(tmp_path):
+    """Silent data loss in a labelling pipeline hides a broken export."""
+    p = tmp_path / "labels_ZZ.csv"
+    p.write_text(
+        "rater,item_id,action,reason\n"
+        "ZZ,doc-c1,act,fine\n"
+        "ZZ,doc-c2,defer,not one of the four\n"
+        "ZZ,doc-c3,,blank\n",
+        encoding="utf-8",
+    )
+    drops = []
+    rows = load_labels([str(p)], drops=drops)
+    assert len(rows) == 1
+    assert len(drops) == 2
+    assert {d["item_id"] for d in drops} == {"doc-c2", "doc-c3"}
+    assert drops[0]["line"] == 3, "line numbers should point at the CSV row"

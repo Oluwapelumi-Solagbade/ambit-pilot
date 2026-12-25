@@ -39,6 +39,10 @@ so the pilot can show whether prompting alone moves the decision.
 | `CODEBOOK.md` | the four actions, decision tests, six worked items, datasheet |
 | `GOVERNANCE.md` | ethics, consent, publication split, how clinicians get paid |
 | `FINANCE_NOTE.md`, `finance_items.json` | 21 analyst-style items in the same format |
+| `PROPOSAL.md` | the research proposal this pilot supports |
+| `PILOT_INSTRUMENT.md` | the item set written up for a reader, with the design schematic |
+| `POWER.md`, `docs/` | power simulation output and the figure it produces |
+| `build_pdfs.py`, `make_design_figure.py` | render the documents above to PDF, and draw the schematic |
 
 ## The item set
 
@@ -153,10 +157,12 @@ tripling the instruction count from 20 to 60 changes the probability of a
 across task classes, contexts and two cohorts, not by precision on this
 statistic, and the proposal should say so.
 
-**The rule cannot resolve near the line.** Where true agreement sits around
-0.50 the interval straddles it in every design tested, and the honest verdict
-is *carry on*. A pre-registered rule is still worth having, but it should not
-be sold as a decision point that will resolve.
+**The rule cannot resolve near the line.** Where mean alpha lands near 0.50 —
+which happens when about 70% of raters read an instruction as intended, not
+when alpha's own threshold is crossed — the interval straddles the line in
+every design tested, and the honest verdict is *carry on*. A pre-registered
+rule is still worth having, but it should not be sold as a decision point that
+will resolve.
 
 ## Limitations, stated plainly
 
@@ -199,4 +205,14 @@ false positive and false negative rates separate cleanly, that the measurement
 machinery the proposal depends on is built rather than promised, and that the
 four-way decision is hard enough to be worth measuring. Nothing more.
 
+## Licence, and why that matters here
+
 MIT licensed. See `CITATION.cff`.
+
+That choice is deliberate and worth stating, because an MIT grant cannot be
+withdrawn. This repository is a pre-fellowship prototype, written before and
+independent of anything a fellowship would deliver. If any part of it were
+carried into a funded project's harness, where the funder owns the output, that
+decision belongs in scoping before a contract is signed rather than discovered
+afterwards — the two licences would otherwise sit on top of each other with no
+clean way to separate them.

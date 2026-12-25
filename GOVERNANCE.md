@@ -133,6 +133,16 @@ ever sit behind a decision I cannot make. Keeping proprietary material out of
 the clinician-facing dataset rather than trying to carve it out later is what
 makes that work.
 
+### One thing to settle before signing
+
+The pilot repository is MIT licensed, and an MIT grant cannot be withdrawn. It
+is pre-fellowship work, written before and independent of anything a fellowship
+would deliver, but the harness in it is a plausible starting point for the
+harness the fellowship would build. If any of it is carried across, the two
+licences end up stacked with no clean way to separate them later. I would
+rather agree in scoping which parts, if any, are carried over and on what
+terms, than discover the question in month 5.
+
 *If this split does not work for you,* I need to know before clinicians sign
 anything, because the consent form has to describe the actual arrangement.
 

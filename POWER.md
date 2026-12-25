@@ -41,7 +41,7 @@ resampled by instruction. Three states per instruction, four actions.
 
 The rule is decisive wherever true agreement is clearly on one side of the line, and only there. At p = 0.70 the interval straddles 0.50 and the honest verdict is *carry on*, in every design tested.
 
-Where a *proceed* verdict is available at all, the smallest design that reaches 80% power is **20 instructions (60 items) with 3 raters**, at p = 0.90.
+Where a *proceed* verdict is available at all, the least costly design that reaches 80% power — fewest instructions first, then fewest raters — is **20 instructions (60 items) with 3 raters**, at p = 0.90. Larger designs in the same column reach 1.00, so this is the floor, not the best option.
 
 **Scale buys almost nothing here.** Holding raters and p fixed, tripling the number of instructions from 20 to 60 changes the probability of a *proceed* verdict by at most 0.05. What decides the verdict is where true agreement actually sits, not how much of it we measure. That is an awkward result for a proposal that asks to label 600 items, and it is worth stating: the item count is justified by coverage across task classes, contexts and two cohorts, not by precision on this one statistic.
 
