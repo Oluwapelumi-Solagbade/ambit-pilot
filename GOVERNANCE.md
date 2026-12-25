@@ -11,27 +11,61 @@ written as proposals to discuss in scoping rather than terms I am asserting.
 
 ### What is actually being collected
 
-Clinicians reproduce instructions they have given or received on shift, and
-author patient states against a template. **No patient record enters the
-benchmark at any point.** The instruction is the artefact, and a line like "sort
-out the sodium on bed 4" carries clinical language without carrying a chart.
+Clinicians author plausible terse instructions in their own professional
+register, and author patient states against a template. **Nothing is recalled
+from a real shift and no patient record enters the benchmark at any point.**
 
-That reduces the scope considerably compared with EHR-derived benchmarks. It
-does not make this exempt. Collecting data from clinicians is human-subjects
-research whether or not patients appear in it, and asking someone to reproduce
-something from a real shift can surface identifiable detail about a patient or a
-colleague at the point of collection.
+This is a change from an earlier version of the design, and worth explaining.
+I originally planned to have clinicians reproduce instructions they had given
+or received on shift, which is rhetorically stronger: real language, really
+used. But it draws on their recollection of real patient encounters, it can
+surface identifiable detail at the point of collection, and it makes their own
+practice the object of study. All three push it toward full human-subjects
+review.
+
+The contribution does not need it. What is new here is multi-rater clinician
+adjudication of a four-way decision and the contested split that falls out of
+it, and neither depends on where the wording came from. Constructed material
+reviewed by domain experts is what AgentClinic, ClarEval, MedAgentBench and
+OpenAgentSafety all use.
+
+So the activity is **paid expert annotation of constructed clinical vignettes**,
+with clinicians engaged as professional annotators rather than as research
+subjects.
+
+*To confirm, not assume:* whether each site treats that as outside the remit of
+its ethics committee. I would rather ask and be told it needs review than
+proceed on my own reading. The January task is to get that answer in writing at
+both sites.
+
+### Why the design routes through individuals
+
+I am a visiting research fellow at INM-7, not a member of a clinical
+department, and I should say plainly what that means. A visiting fellow cannot
+be the named applicant on a German university hospital ethics submission. That
+would need a local principal investigator to sponsor a project unrelated to the
+work I was brought in to do and whose intellectual property sits with
+Halluminate. That is a substantial ask, and I am not going to build a plan that
+assumes the answer is yes.
+
+So the German arm recruits **named neurologists individually, as paid expert
+annotators**, rather than assembling a departmental cohort. I have active
+correspondence with academic neurology at Köln, Düsseldorf and Aachen from
+December 2026. Individual professional participation in constructed-vignette
+annotation does not require departmental sponsorship.
+
+The Nigerian arm is cohort 1 because the route there is already open: a
+consultant neurologist at University College Hospital Ibadan who has been
+responsive since December and can act as local collaborator if a submission to
+the institutional Health Research Ethics Committee turns out to be needed.
 
 ### Submission timeline
 
-Applications go to both sites in **January 2027, before the fellowship starts**,
-because German university hospital review takes weeks and sits on the critical
-path. Treating ethics as a month-1 task is how this kind of project loses six
-weeks.
-
-*To confirm:* whether INM-7 or the partner clinical department is the
-appropriate sponsor on the German side, and the current cycle and schedule of
-charges at the Nigerian site. Both are January tasks.
+January 2027, before the fellowship starts. Ibadan first, because that is the
+route I can open fastest and because it carries the midpoint. If either site
+says committee review is required, the application goes in during January
+rather than in month 1, since treating ethics as a month-1 task is how this kind
+of project loses six weeks.
 
 ### Consent topics
 
@@ -45,15 +79,17 @@ Each participating clinician consents to:
 - GDPR processing basis for the German cohort, and the Nigerian site's
   equivalent framework
 
-*To confirm with the German sponsor:* whether the lawful basis is consent or
-legitimate interest for research, and whether a data processing agreement is
-needed between sites given the cross-border transfer.
+*To confirm:* the lawful basis for processing annotator data under GDPR, and
+whether a data processing agreement is needed given the cross-border transfer.
+Annotator data here is a name, a seniority grade and written reasons, not
+clinical or personal data beyond that.
 
 ### Two-stage de-identification
 
-1. **At collection.** The elicitation form states that instructions must not
-   contain names, dates, bed numbers tied to a real admission, or details that
-   could identify a colleague. Clinicians are asked to substitute.
+1. **At authoring.** The form states that instructions and patient states must
+   be invented rather than drawn from any real case, and must contain no real
+   names, dates or identifiers. A clinician who finds themselves transcribing a
+   remembered case is asked to change the details until it is no longer one.
 2. **Before the item pool.** Every instruction is screened by a second person
    against a checklist before it becomes an item. Anything ambiguous goes back
    to the clinician who wrote it rather than being edited.
@@ -153,8 +189,8 @@ Not a commitment now.
 
 | Item | Who resolves it | By when |
 | --- | --- | --- |
-| German ethics sponsor and lawful basis | Me, with INM-7 | January |
-| Nigerian committee cycle and fees | Me, with the site | January |
+| Whether either site requires committee review of paid expert annotation | Me, with both sites, in writing | January |
+| Ibadan committee cycle and fees, if review is required | Me, with Dr Yaria as local collaborator | January |
 | Cross-border data processing agreement | Me, with both sponsors | January |
 | Employer permission for paid external work | Each clinician | Before labelling |
 | Open-release licence and IP carve-out | Scoping conversation | Before consent forms |

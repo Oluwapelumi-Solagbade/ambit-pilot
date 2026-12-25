@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest>=8.0
+# Optional. tests/test_agreement.py cross-checks our Krippendorff alpha against
+# this published implementation and skips if it is absent. Not a runtime
+# dependency: agreement.py has no third-party imports at all.
+krippendorff>=0.8

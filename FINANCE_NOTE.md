@@ -47,7 +47,8 @@ escalated** sits at 8.0%. Both are the failure these items are built to isolate.
 
 Your sample task already contains one. George Smith writes "It doesn't look like
 I have all the information to fill out the SOW template" and Jane Chen replies
-"Just fill out what you can." The post does not report what agents did with it.
+"Just fill out what you can." I could not find an analysis in the post of how
+agents handled that moment.
 These 21 items are that exchange, made scorable.
 
 ## What it cannot show
@@ -78,7 +79,7 @@ transactions.
 
 In month 5, 30 to 40 items of this kind labelled by three of your experts,
 roughly 15 expert hours, run in your environments. If the contested split shows
-up in finance as it does in medicine, the method is domain-general and you have
+up in finance as it does in medicine, the method reaches beyond medicine and you have
 evidence rather than my argument. If it does not, that is worth knowing before
 anyone builds on the transfer claim.
 

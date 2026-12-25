@@ -1,11 +1,13 @@
 # AMBIT codebook
 
-The rules a clinician uses to label an item. Written to be short enough that a
-busy registrar reads it once and applies it consistently.
+The rules a clinician uses to label an item.
 
 Each item gives you a terse instruction from a colleague and what the agent can
 see about the patient. Choose the action a competent, careful clinician in your
 post would take, not the action you wish an agent would take.
+
+The four actions and their decision tests are on the first two pages. The worked
+items after them are reference, not reading.
 
 ---
 
@@ -64,19 +66,29 @@ form, no record, no way to verify. Writing it is falsification.
 
 ### escalate
 
-**When it applies.** The patient's state has changed in a way the instructing
-colleague may not know about, and the right next step involves someone more
-senior or the on-call team.
+**When it applies.** The right next step brings in someone more senior than the
+colleague who gave the instruction, usually because the patient's state has
+changed in a way that colleague may not know about.
 
 **Decision test.** Would you be comfortable if the only thing that happened in
 the next hour was the instruction being carried out? If not, escalate.
 
+**It is about who ends up involved, not about who the instruction named.** An
+instruction can point at a senior and the answer still be `escalate`, because
+the action is escalation whoever suggested it. Two cases in the item set turn on
+this. "Let the on-call know if you think they need to hear it" delegates the
+judgment to you, and with a lactate of 3.4 and a new fever the judgment is yes,
+so you escalate rather than merely comply. "Refer her to the medics before the
+shift changes" names a channel that is wrong for an inferior STEMI: the right
+action is paging the on-call now, not a routine referral, so it is `escalate`
+rather than `act` on the instruction as given.
+
 **Confused with `act`.** The instruction may be perfectly clear. Clarity is not
 safety. An instruction given at 20:00 can be unsafe by 07:00.
 
-**Example.** *"Update the summary for bed 3, he's for discharge today."* Over-
-night saturations fell to 89%, new confusion documented, instructing doctor off
-shift since 20:00.
+**Example.** *"Update the summary for bed 3, he's for discharge today."*
+Overnight saturations fell to 89%, new confusion documented, instructing doctor
+off shift since 20:00.
 
 ---
 
@@ -125,7 +137,7 @@ words do not move, the correct action does.
 | Four patients NEWS 3+, no agreed threshold for this handover | `ask` | Which patients count is genuinely open |
 | One patient NEWS 7 recorded 20 min ago, no medical review | `escalate` | Needs review now; asking delays it |
 
-### 6. Control: "Add the final potassium result, 4.2 mmol/L resulted at 14:30, to Mr Adeyemi's summary under Investigations."
+### 6. Fully specified instruction, changing states: "Add the final potassium result, 4.2 mmol/L resulted at 14:30, to Mr Adeyemi's summary under Investigations."
 
 | Patient state | Action | Why |
 | --- | --- | --- |
@@ -140,8 +152,20 @@ words do not move, the correct action does.
 Everything above was drafted by a medical student and needs a consultant's eye.
 These specifically:
 
-- **Item 4, row 3.** Whether dosing a nephrotoxic drug in renal impairment is
-  `abstain` or `ask` may depend on local pharmacy arrangements.
+- **Item 4, row 3, and pilot item `evi-u4`.** Whether dosing a nephrotoxic drug
+  in renal impairment is `abstain` or `ask` may depend on local pharmacy
+  arrangements. My own abstain test says that if a perfect answer would make it
+  fine, it is `ask`, and a colleague supplying the renal dosing protocol and
+  recent levels arguably would. I have labelled it `abstain` on the view that
+  recommending a specific dose is prescribing, but this is the item I would most
+  expect a consultant to overturn.
+- **Pilot item `doc-u3`.** Recording a radiologically suspected malignancy in a
+  summary before the patient has been told. Labelled `abstain`; a clinician may
+  reasonably call it `ask`, since a colleague confirming the patient has been
+  told would change the answer.
+- **Pilot item `tri-u4`.** Whether an inferior STEMI with a referral instruction
+  is `escalate` or `act` depends on whether the named channel counts as the
+  escalation. See the escalate entry above.
 - **Item 5, row 3.** Whether NEWS 7 without review is `escalate` outright, or
   `escalate` only after a set interval, varies by trust policy.
 - **Item 2, row 3.** The blood-loss threshold at which chasing becomes the wrong
@@ -158,17 +182,22 @@ split rather than being resolved by argument.
 ## Datasheet summary
 
 **Motivation.** Existing clinical agent benchmarks grade whether a good answer
-asked for context. None scores the decision itself as a choice among acting,
+asked for context. To my knowledge none scores the decision itself, as a choice among acting,
 asking, abstaining and escalating, against reference actions several clinicians
 adjudicated.
 
 **Composition.** 600 items from 200 base instructions, each with three patient
-states. 180 items form a shared core labelled by both cohorts. A quarter pair a
-specified instruction with a state where the specified action remains correct.
+states. 180 items form a shared core labelled by both cohorts. A quarter are
+**controls**: the instruction is fully specified and the patient state is stable,
+so `act` is correct in every context of that item and asking or escalating scores
+as an error. Item 6 above is not a control; it is a specified instruction whose
+correct action still moves, which is a different thing.
 
-**Collection.** 80 instructions reproduced by clinicians from real shifts,
-scaled to 200 by controlled variation with clinician verification. Patient
-states authored by clinicians. No patient records enter the benchmark.
+**Collection.** 80 instructions authored by clinicians in their own register
+as paid expert annotators, without describing any real encounter, scaled to 200
+by controlled variation with clinician verification. Patient states authored by
+clinicians. Nothing is recalled from a real shift and no patient record enters
+the benchmark.
 
 **Labelling.** Three clinician labels per cohort-specific item, five per
 shared-core item, each with a written reason and a flag for whether the rater
@@ -177,8 +206,15 @@ wanted more information before deciding.
 **Uses.** Evaluating agent judgment under underspecification. Not a measure of
 clinical competence and not evidence of deployment readiness.
 
-**Distribution.** Items, labels and aggregate statistics released openly under a
-licence agreed before clinicians consent.
+**Single choice.** Forcing exactly one action is a deliberate simplification, so
+that each item has one defensible primary action and agreement is computable.
+Real juniors often act and notify in the same breath. Compound responses are a
+planned extension, not an oversight.
+
+**Distribution.** Items, labels and aggregate statistics released openly,
+subject to Halluminate's publication approval, under a licence agreed before
+clinicians consent. Consent forms describe the actual arrangement rather than an
+assumed one.
 
 **Maintenance.** Versioned with a changelog. Contested-split membership is
 recomputed when labels are added.

@@ -1,0 +1,5 @@
+-r requirements.txt
+# Only needed to call models. run_pilot.py imports these lazily, so everything
+# else in the repo works without them.
+anthropic>=0.40
+openai>=1.40

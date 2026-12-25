@@ -1,0 +1,246 @@
+{
+ "rows": [
+  {
+   "clusters": 20,
+   "items": 60,
+   "raters": 3,
+   "p": 0.3,
+   "alpha": 0.09071877441353746,
+   "proceed": 0.0,
+   "redesign": 1.0,
+   "inconclusive": 0.0
+  },
+  {
+   "clusters": 20,
+   "items": 60,
+   "raters": 3,
+   "p": 0.5,
+   "alpha": 0.23402405719066316,
+   "proceed": 0.0,
+   "redesign": 0.86,
+   "inconclusive": 0.14
+  },
+  {
+   "clusters": 20,
+   "items": 60,
+   "raters": 3,
+   "p": 0.7,
+   "alpha": 0.47097685491791774,
+   "proceed": 0.01,
+   "redesign": 0.04,
+   "inconclusive": 0.95
+  },
+  {
+   "clusters": 20,
+   "items": 60,
+   "raters": 3,
+   "p": 0.9,
+   "alpha": 0.7978634516640808,
+   "proceed": 0.95,
+   "redesign": 0.0,
+   "inconclusive": 0.050000000000000044
+  },
+  {
+   "clusters": 20,
+   "items": 60,
+   "raters": 5,
+   "p": 0.3,
+   "alpha": 0.08701110295150474,
+   "proceed": 0.0,
+   "redesign": 1.0,
+   "inconclusive": 0.0
+  },
+  {
+   "clusters": 20,
+   "items": 60,
+   "raters": 5,
+   "p": 0.5,
+   "alpha": 0.25821737613047213,
+   "proceed": 0.0,
+   "redesign": 0.95,
+   "inconclusive": 0.050000000000000044
+  },
+  {
+   "clusters": 20,
+   "items": 60,
+   "raters": 5,
+   "p": 0.7,
+   "alpha": 0.4849693554429255,
+   "proceed": 0.04,
+   "redesign": 0.09,
+   "inconclusive": 0.87
+  },
+  {
+   "clusters": 20,
+   "items": 60,
+   "raters": 5,
+   "p": 0.9,
+   "alpha": 0.8046392084407428,
+   "proceed": 1.0,
+   "redesign": 0.0,
+   "inconclusive": 0.0
+  },
+  {
+   "clusters": 40,
+   "items": 120,
+   "raters": 3,
+   "p": 0.3,
+   "alpha": 0.08483244353740024,
+   "proceed": 0.0,
+   "redesign": 1.0,
+   "inconclusive": 0.0
+  },
+  {
+   "clusters": 40,
+   "items": 120,
+   "raters": 3,
+   "p": 0.5,
+   "alpha": 0.250603384763516,
+   "proceed": 0.0,
+   "redesign": 0.97,
+   "inconclusive": 0.030000000000000027
+  },
+  {
+   "clusters": 40,
+   "items": 120,
+   "raters": 3,
+   "p": 0.7,
+   "alpha": 0.48976719930224427,
+   "proceed": 0.0,
+   "redesign": 0.07,
+   "inconclusive": 0.9299999999999999
+  },
+  {
+   "clusters": 40,
+   "items": 120,
+   "raters": 3,
+   "p": 0.9,
+   "alpha": 0.8046800932836845,
+   "proceed": 1.0,
+   "redesign": 0.0,
+   "inconclusive": 0.0
+  },
+  {
+   "clusters": 40,
+   "items": 120,
+   "raters": 5,
+   "p": 0.3,
+   "alpha": 0.0869823593382627,
+   "proceed": 0.0,
+   "redesign": 1.0,
+   "inconclusive": 0.0
+  },
+  {
+   "clusters": 40,
+   "items": 120,
+   "raters": 5,
+   "p": 0.5,
+   "alpha": 0.24966150003257515,
+   "proceed": 0.0,
+   "redesign": 1.0,
+   "inconclusive": 0.0
+  },
+  {
+   "clusters": 40,
+   "items": 120,
+   "raters": 5,
+   "p": 0.7,
+   "alpha": 0.49857799629673033,
+   "proceed": 0.04,
+   "redesign": 0.03,
+   "inconclusive": 0.9299999999999999
+  },
+  {
+   "clusters": 40,
+   "items": 120,
+   "raters": 5,
+   "p": 0.9,
+   "alpha": 0.8156299741219442,
+   "proceed": 1.0,
+   "redesign": 0.0,
+   "inconclusive": 0.0
+  },
+  {
+   "clusters": 60,
+   "items": 180,
+   "raters": 3,
+   "p": 0.3,
+   "alpha": 0.09167299569149727,
+   "proceed": 0.0,
+   "redesign": 1.0,
+   "inconclusive": 0.0
+  },
+  {
+   "clusters": 60,
+   "items": 180,
+   "raters": 3,
+   "p": 0.5,
+   "alpha": 0.2463578566170319,
+   "proceed": 0.0,
+   "redesign": 1.0,
+   "inconclusive": 0.0
+  },
+  {
+   "clusters": 60,
+   "items": 180,
+   "raters": 3,
+   "p": 0.7,
+   "alpha": 0.48402641518111894,
+   "proceed": 0.0,
+   "redesign": 0.05,
+   "inconclusive": 0.95
+  },
+  {
+   "clusters": 60,
+   "items": 180,
+   "raters": 3,
+   "p": 0.9,
+   "alpha": 0.806901366721101,
+   "proceed": 1.0,
+   "redesign": 0.0,
+   "inconclusive": 0.0
+  },
+  {
+   "clusters": 60,
+   "items": 180,
+   "raters": 5,
+   "p": 0.3,
+   "alpha": 0.08919590865135939,
+   "proceed": 0.0,
+   "redesign": 1.0,
+   "inconclusive": 0.0
+  },
+  {
+   "clusters": 60,
+   "items": 180,
+   "raters": 5,
+   "p": 0.5,
+   "alpha": 0.24564999645908003,
+   "proceed": 0.0,
+   "redesign": 1.0,
+   "inconclusive": 0.0
+  },
+  {
+   "clusters": 60,
+   "items": 180,
+   "raters": 5,
+   "p": 0.7,
+   "alpha": 0.49159263931532826,
+   "proceed": 0.01,
+   "redesign": 0.07,
+   "inconclusive": 0.92
+  },
+  {
+   "clusters": 60,
+   "items": 180,
+   "raters": 5,
+   "p": 0.9,
+   "alpha": 0.8067314406991372,
+   "proceed": 1.0,
+   "redesign": 0.0,
+   "inconclusive": 0.0
+  }
+ ],
+ "sims": 100,
+ "boot": 200
+}

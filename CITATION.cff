@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "AMBIT pilot: a four-action instrument for underspecified clinical instructions"
+message: "If you use this instrument or the harness, please cite it."
+type: software
+authors:
+  - family-names: Solagbade
+    given-names: Oluwapelumi Samuel
+    affiliation: "Obafemi Awolowo University; Forschungszentrum Jülich INM-7"
+repository-code: "https://github.com/Oluwapelumi-Solagbade/ambit-pilot"
+abstract: >-
+  A 30-item pilot instrument measuring whether an agent correctly chooses among
+  act, ask, abstain and escalate when given a terse, underspecified instruction
+  on a hospital ward. Ships the item set, a grading harness with three prompt
+  strengths, a browser-based labelling app for clinician raters, an inter-rater
+  agreement module with cluster-bootstrapped intervals, and a power simulation
+  for the pre-registered decision rule. The reference actions in this pilot were
+  written by one person and are not validated; see the limitations section.
+license: MIT
+date-released: "2026-12-25"
+keywords:
+  - benchmark
+  - clinical decision support
+  - underspecification
+  - escalation
+  - inter-rater agreement

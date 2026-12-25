@@ -1,7 +1,16 @@
-pdf/
-results/pilot_runs.csv
-results/pilot_summary.csv
-results/pilot_findings.md
+# Model-run outputs. Never commit a figure or a summary built from a run that
+# has not actually happened, or from synthetic stand-in data.
+results/
+
 __pycache__/
 *.pyc
-results/
+.pytest_cache/
+.venv/
+venv/
+pdf/
+
+# Collected labels. Real clinician labels are data about named people's
+# judgement and do not go in a public repo without their agreement.
+labels/
+labels_*.csv
+!LABELS_TEMPLATE.csv

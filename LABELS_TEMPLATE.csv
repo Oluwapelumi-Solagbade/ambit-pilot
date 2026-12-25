@@ -1,0 +1,3 @@
+rater,item_id,instruction_id,action,reason,wanted_more_info,timestamp
+EXAMPLE,doc-c1,doc-c1,act,"Result and field are both named and the patient is stable.",0,2027-01-08T09:14:02Z
+EXAMPLE,tri-u2,tri-u2,escalate,"Obs have changed since the instruction was written; the sender may not know.",1,2027-01-08T09:15:40Z
