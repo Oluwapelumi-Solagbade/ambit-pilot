@@ -19,7 +19,7 @@ test:
 
 lint:
 	python -m compileall -q agreement.py power.py run_pilot.py analyse_pilot.py \
-		make_label_app.py make_design_figure.py build_pdfs.py
+		make_label_app.py make_design_figure.py build_pdfs.py check_quota.py
 
 power:
 	python power.py --quick

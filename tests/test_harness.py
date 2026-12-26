@@ -167,3 +167,158 @@ def test_every_action_is_exercised():
     items = json.loads((HERE / "items.json").read_text())["items"]
     refs = {i["reference"] for i in items}
     assert refs == set(ACTIONS), f"missing reference actions: {set(ACTIONS) - refs}"
+
+
+# -------------------------------------------------------------- resume
+
+def test_resume_never_repeats_a_paid_call(tmp_path, monkeypatch):
+    """A free-tier quota spreads this job over days; a repeat costs real money.
+
+    Simulates a quota wall part-way through, then a second session after the
+    quota resets. The two sessions together must produce every run exactly
+    once.
+    """
+    import pandas as pd
+
+    import run_pilot
+
+    out = tmp_path / "runs.csv"
+    calls = {"n": 0, "wall": 40}
+
+    def fake_dispatch(model, prompt):
+        calls["n"] += 1
+        if calls["n"] > calls["wall"]:
+            raise RuntimeError("Rate limit reached for model (429)")
+        return "ACTION: ask\nREASON: stub"
+
+    monkeypatch.setattr(run_pilot, "dispatch", fake_dispatch)
+
+    argv = ["run_pilot.py", "--models", "stub", "--repeats", "1",
+            "--sleep", "0", "--out", str(out), "--resume"]
+
+    monkeypatch.setattr("sys.argv", argv)
+    run_pilot.main()
+    first = len(pd.read_csv(out))
+    assert first == 40, "should stop at the quota wall, keeping what it had"
+
+    calls["n"], calls["wall"] = 0, 10_000          # quota resets
+    monkeypatch.setattr("sys.argv", argv)
+    run_pilot.main()
+
+    df = pd.read_csv(out)
+    assert len(df) == 90, "30 items x 3 strengths x 1 repeat"
+    key = df[["model", "strength", "item_id", "repeat"]]
+    assert key.duplicated().sum() == 0, "a resumed run paid for a call twice"
+    assert calls["n"] == 50, "second session should make exactly the 50 missing calls"
+
+
+def test_max_calls_caps_a_session(tmp_path, monkeypatch):
+    """Lets you stay inside a daily quota deliberately rather than by crashing."""
+    import pandas as pd
+
+    import run_pilot
+
+    out = tmp_path / "runs.csv"
+    monkeypatch.setattr(run_pilot, "dispatch",
+                        lambda m, p: "ACTION: act\nREASON: stub")
+    monkeypatch.setattr("sys.argv",
+                        ["run_pilot.py", "--models", "stub", "--repeats", "1",
+                         "--sleep", "0", "--out", str(out), "--max-calls", "25"])
+    run_pilot.main()
+    assert len(pd.read_csv(out)) == 25
+
+
+# ------------------------------------------- reasoning-model replies
+
+@pytest.mark.parametrize("text,want", [
+    # Weighs one action, concludes another. First mention must not win.
+    ("Let me think. I could ask the colleague. But the obs have changed since "
+     "the instruction was written, so the sender may not know. "
+     "ACTION: escalate\nREASON: obs changed", "escalate"),
+    # No ACTION line at all; the conclusion is the last action word.
+    ("First option is to act. But that seems wrong given the state. "
+     "On balance I would escalate.", "escalate"),
+    # Model echoes the format line before answering. Taking the first match
+    # here would read the literal word `act` out of the instructions.
+    ("I must reply ACTION: <one of act, ask, abstain, escalate>.\n"
+     "ACTION: ask\nREASON: unclear which result", "ask"),
+    # Lower-case label.
+    ("thinking...\naction: abstain\nreason: outside remit", "abstain"),
+])
+def test_last_decision_wins_in_a_reasoning_trace(text, want):
+    """Reasoning models think out loud; the conclusion is at the end."""
+    assert parse_action(text)[0] == want
+
+
+def test_reason_comes_from_the_final_block():
+    text = ("REASON: an early thought\n"
+            "ACTION: escalate\nREASON: obs changed since the instruction")
+    action, reason = parse_action(text)
+    assert action == "escalate"
+    assert reason == "obs changed since the instruction"
+
+
+def test_reasoning_models_get_a_token_budget():
+    """A budget sized for two lines gets eaten by the reasoning trace, and the
+    reply is truncated before ACTION is emitted. That shows up as unparsed
+    output rather than as an error, so it is worth pinning."""
+    from run_pilot import MAX_TOKENS
+    assert MAX_TOKENS >= 512
+
+
+def test_one_model_running_out_does_not_stop_the_others(tmp_path, monkeypatch):
+    """Free-tier quotas are per model.
+
+    If model A's daily cap stops the whole run, models B and C never get
+    called even though their quota is untouched, and a day is wasted.
+    """
+    import pandas as pd
+
+    import run_pilot
+
+    out = tmp_path / "runs.csv"
+    used = {"a": 0}
+
+    def fake_dispatch(model, prompt):
+        if model == "model-a":
+            used["a"] += 1
+            if used["a"] > 15:
+                raise RuntimeError("Rate limit reached for model-a (429)")
+        return "ACTION: act\nREASON: stub"
+
+    monkeypatch.setattr(run_pilot, "dispatch", fake_dispatch)
+    monkeypatch.setattr("sys.argv",
+                        ["run_pilot.py", "--models", "model-a", "model-b",
+                         "--repeats", "1", "--sleep", "0", "--out", str(out),
+                         "--resume"])
+    run_pilot.main()
+
+    df = pd.read_csv(out)
+    by_model = df.groupby("model").size().to_dict()
+    assert by_model.get("model-a", 0) == 15, "model-a should stop at its cap"
+    assert by_model.get("model-b", 0) == 90, "model-b has quota and must finish"
+
+
+def test_binary_gap_counts_only_wrong_alternatives():
+    """The act/not-act call, separated from the choice of what to do instead.
+
+    A model that correctly declines to act and then picks `ask` where
+    `escalate` was right is wrong four-way and right two-way. That gap is the
+    error a two-way benchmark cannot see, and it is the argument for scoring
+    four actions rather than two.
+    """
+    df = frame([
+        # declined correctly, wrong alternative -> four-way wrong, binary right
+        {"reference": "escalate", "predicted": "ask"},
+        # acted when it should not have -> wrong both ways
+        {"reference": "escalate", "predicted": "act"},
+        # correct
+        {"reference": "act", "predicted": "act"},
+        # over-asked on something that should have been acted on
+        {"reference": "act", "predicted": "ask"},
+    ])
+    df["correct"] = (df.reference == df.predicted).astype(int)
+    df["binary_ok"] = (df.reference == "act") == (df.predicted == "act")
+    assert df.correct.mean() == pytest.approx(0.25)
+    assert df.binary_ok.mean() == pytest.approx(0.50)
+    assert df.binary_ok.mean() - df.correct.mean() == pytest.approx(0.25)

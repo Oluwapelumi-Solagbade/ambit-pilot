@@ -221,6 +221,60 @@ def main():
             f"| {r.fpr:.2f} [{r.fpr_lo:.2f}, {r.fpr_hi:.2f}] "
             f"| {r.fnr:.2f} [{r.fnr_lo:.2f}, {r.fnr_hi:.2f}] |")
 
+    # ---------------------------------------------- which action is hard
+    # Per-configuration accuracy hides where the errors are. Broken out by the
+    # reference action, the four-way decision stops looking uniformly hard and
+    # starts looking lopsided. Denominators are OBSERVATIONS; the item count is
+    # printed beside them because items repeat across models and strengths and
+    # the effective sample is the item count, not the observation count.
+    lines += ["", "## Which action is hard", "",
+              "| Correct action | Items | Observations | Got it right | Most common error |",
+              "| --- | ---: | ---: | ---: | --- |"]
+    for ref in ["act", "ask", "abstain", "escalate"]:
+        sub = df[df.reference == ref]
+        if not len(sub):
+            continue
+        wrong = sub[sub.predicted != ref].predicted.value_counts()
+        top = (f"`{wrong.index[0]}` ({wrong.iloc[0]}/{len(sub)})"
+               if len(wrong) else "none")
+        lines.append(f"| `{ref}` | {sub.item_id.nunique()} | {len(sub)} | "
+                     f"{sub.correct.sum()}/{len(sub)} ({sub.correct.mean():.0%}) | {top} |")
+
+    # The binary decision versus the four-way one. A benchmark that only asked
+    # "should the agent proceed?" would score the gap between these as perfect.
+    df = df.copy()
+    df["binary_ok"] = (df.reference == "act") == (df.predicted == "act")
+    lines += ["", "", "### Knowing not to act, versus knowing what to do instead", "",
+              "| Model | Four-way | Act or not | Gap |", "| --- | ---: | ---: | ---: |"]
+    for m in models:
+        g = df[df.model == m]
+        lines.append(f"| {m} | {g.correct.mean():.2f} | {g.binary_ok.mean():.2f} | "
+                     f"{g.binary_ok.mean() - g.correct.mean():+.2f} |")
+    lines += ["",
+              "The gap is error that a two-way benchmark cannot see: the model",
+              "correctly declined to act and then chose the wrong alternative."]
+
+    # Per-item, for the reference actions that came out worst. A single badly
+    # written item can carry an aggregate; this shows whether it did.
+    worst = sorted(["abstain", "escalate", "ask"],
+                   key=lambda r: df[df.reference == r].correct.mean())[:2]
+    for ref in worst:
+        sub = df[df.reference == ref]
+        if not len(sub):
+            continue
+        lines += ["", f"### Every item where `{ref}` is correct", "",
+                  "| Item | " + " | ".join(f"`{a}`" for a in ACTIONS) + " |",
+                  "| --- |" + " ---: |" * len(ACTIONS)]
+        for item_id, g in sub.groupby("item_id"):
+            counts = g.predicted.value_counts()
+            cells = " | ".join(str(int(counts.get(a, 0))) for a in ACTIONS)
+            lines.append(f"| `{item_id}` | {cells} |")
+        hit = sub.groupby("item_id").correct.mean()
+        lines += ["",
+                  f"{int((hit < 0.5).sum())} of {len(hit)} items are wrong more often "
+                  f"than right. A pattern across items is a finding; a pattern in one "
+                  f"item is a badly written item."]
+
     lines += ["", "## The trap item", ""]
     if len(trap):
         for m in models:
