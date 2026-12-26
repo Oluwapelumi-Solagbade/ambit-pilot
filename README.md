@@ -3,8 +3,8 @@
 A 30-item demonstration of the item format, grading harness and reporting
 design proposed in the AMBIT research proposal. It is not the benchmark. It
 exists to show that the pipeline runs end to end, and to make the parts that
-the proposal argues for — multi-rater adjudication, a contested split, a
-pre-registered decision rule — concrete enough to criticise.
+the proposal argues for, multi-rater adjudication, a contested split, a
+pre-registered decision rule, concrete enough to criticise.
 
 ## What it measures
 
