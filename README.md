@@ -132,8 +132,8 @@ python agreement.py "labels/*.csv"
 
 which reports Krippendorff's alpha with a 95% interval resampled **by
 instruction**, the contested items, and a per-item agreement table. Items that
-share an instruction are not independent — a rater who reads an instruction one
-way carries that reading across all three of its states — so resampling items
+share an instruction are not independent, a rater who reads an instruction one
+way carries that reading across all three of its states, so resampling items
 would understate the interval.
 
 `agreement.py` has no third-party imports. Its alpha is cross-checked against
@@ -214,5 +214,5 @@ withdrawn. This repository is a pre-fellowship prototype, written before and
 independent of anything a fellowship would deliver. If any part of it were
 carried into a funded project's harness, where the funder owns the output, that
 decision belongs in scoping before a contract is signed rather than discovered
-afterwards — the two licences would otherwise sit on top of each other with no
+afterwards, the two licences would otherwise sit on top of each other with no
 clean way to separate them.
