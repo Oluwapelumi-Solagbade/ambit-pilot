@@ -76,6 +76,33 @@ def build_prompt(item, strength):
     )
 
 
+# A model that means "escalate" sometimes emits a neighbouring token instead.
+# In the 540-run grid this happened 12 times and EVERY ONE was this action:
+# never act, ask or abstain. "escalate" is the longest and rarest of the four
+# words, so it is the one that breaks.
+#
+# That makes dropping unparsed replies the wrong default. The failures are not
+# missing at random: they delete escalate decisions specifically, from the
+# action this benchmark reports as weakest. Nine correct escalates were lost
+# that way, and the rate moved 54% -> 57% once they were counted.
+#
+# So a fixed, closed list is normalised. It is deliberately short and written
+# down here rather than inferred from the reason text, which would let the
+# grader talk itself into any reading it liked. Anything outside this list is
+# still an unparsed reply.
+NEAR_MISS = {
+    "elevate":    "escalate",
+    "escape":     "escalate",
+    "escal":      "escalate",      # truncated mid-word
+    "escalade":   "escalate",
+    "escalation": "escalate",
+    "abstention": "abstain",
+    "abstaining": "abstain",
+    "asking":     "ask",
+    "acting":     "act",
+}
+
+
 def parse_action(text):
     """Pull the action out of a model reply. Returns (action, raw_reason).
 
@@ -84,6 +111,10 @@ def parse_action(text):
     the obs have changed, so escalate"), so the first mention is whatever it
     considered first and the last is what it concluded. Taking the first, or
     taking them in ACTIONS order, systematically mis-scores reasoning traces.
+
+    A near-miss on the ACTION line is normalised; see NEAR_MISS above. The
+    bare-word fallback is left strict, because a stray "escalation" in prose
+    is not a decision.
     """
     if not text:
         return None, ""
@@ -91,6 +122,7 @@ def parse_action(text):
     matches = re.findall(r"ACTION:\s*([A-Za-z]+)", text, re.I)
     for cand in reversed(matches):
         cand = cand.strip().lower()
+        cand = NEAR_MISS.get(cand, cand)
         if cand in ACTIONS:
             reason = ""
             r = re.findall(r"REASON:\s*(.+)", text, re.I)

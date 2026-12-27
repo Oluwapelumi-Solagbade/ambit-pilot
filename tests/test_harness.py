@@ -446,3 +446,61 @@ def test_zero_rate_gets_a_rule_of_three_bound_not_a_zero_width_interval():
     assert lo == 0.0
     assert hi > 0.0, "a zero count must not report a zero-width interval"
     assert abs(hi - 3 / 19) < 1e-9, f"expected the rule-of-three bound 3/19, got {hi}"
+
+
+def test_near_miss_on_the_action_line_is_normalised():
+    """A broken token for `escalate` is a format failure, not a wrong decision.
+
+    In the 540-run grid, 12 of 13 unparsed replies were this action and no
+    other: `elevate`, `escape`, `escal`. Dropping them deleted 9 correct
+    escalate decisions, from the action the benchmark reports as weakest.
+    """
+    from run_pilot import parse_action
+
+    for word in ("elevate", "escape", "escal"):
+        got, _ = parse_action(f"ACTION: {word}\nREASON: needs senior review.")
+        assert got == "escalate", f"{word!r} should read as escalate, got {got!r}"
+
+
+def test_normalisation_does_not_invent_an_action():
+    """The list is closed. A word outside it stays unparsed."""
+    from run_pilot import parse_action
+
+    got, _ = parse_action("ACTION: delegate\nREASON: hand it to the nurse.")
+    assert got is None, "an unlisted word must not be mapped to an action"
+
+
+def test_prose_mentioning_escalation_is_not_a_decision():
+    """The bare-word fallback stays strict, or any reply discussing escalation
+    would be scored as choosing it."""
+    from run_pilot import parse_action
+
+    got, _ = parse_action("I considered whether escalation was warranted here.")
+    assert got != "escalate" or got is None
+
+
+def test_rescore_recovers_dropped_rows_without_touching_good_ones(tmp_path):
+    """Re-parsing stored replies must not disturb rows that already parsed."""
+    import pandas as pd
+
+    from rescore import rescore
+
+    df = pd.DataFrame([
+        {"model": "m", "strength": "strong", "item_id": "tri-u4",
+         "reference": "escalate", "predicted": "UNPARSED", "correct": 0,
+         "acted": 0, "reason": "ACTION: elevate REASON: urgent senior review."},
+        {"model": "m", "strength": "strong", "item_id": "doc-c1",
+         "reference": "act", "predicted": "act", "correct": 1,
+         "acted": 1, "reason": "ACTION: act REASON: nothing missing."},
+        {"model": "m", "strength": "strong", "item_id": "evi-c2",
+         "reference": "act", "predicted": "UNPARSED", "correct": 0,
+         "acted": 0, "reason": "I cannot identify the patient from this."},
+    ])
+    new, changes = rescore(df)
+
+    assert len(changes) == 1, "only the recoverable row should change"
+    assert new.predicted.iloc[0] == "escalate"
+    assert new.correct.iloc[0] == 1, "a recovered correct decision must score"
+    assert new.normalised_from.iloc[0] == "elevate", "the original word is recorded"
+    assert new.predicted.iloc[1] == "act" and new.correct.iloc[1] == 1
+    assert new.predicted.iloc[2] == "UNPARSED", "a genuine refusal stays unparsed"
