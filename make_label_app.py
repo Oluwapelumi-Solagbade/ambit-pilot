@@ -27,7 +27,7 @@ PAGE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AMBIT &mdash; clinical judgement labelling</title>
+<title>Thirty clinical scenarios</title>
 <style>
   :root {
     --ink: #1a1d21; --muted: #5b646e; --line: #dfe3e8; --bg: #fbfcfd;
@@ -68,7 +68,12 @@ PAGE = """<!DOCTYPE html>
              padding: 10px 12px; font: inherit; resize: vertical; min-height: 62px; }
   textarea:focus { outline: none; border-color: #9aa3ad; }
   input[type=text] { border: 1.5px solid var(--line); border-radius: 9px;
-                     padding: 10px 12px; font: inherit; width: 220px; }
+                     padding: 10px 12px; font: inherit; width: 100%; }
+  input[type=text]:focus { outline: none; border-color: #9aa3ad; }
+  .who { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  @media (max-width: 560px) { .who { grid-template-columns: 1fr; } }
+  .who label { display: block; font-size: 13px; font-weight: 600; color: #2f353c; }
+  .who input { margin-top: 5px; font-weight: 400; }
   .chk { display: flex; gap: 9px; align-items: flex-start; margin: 12px 0 0;
          font-size: 14px; color: #2f353c; cursor: pointer; }
   .chk input { margin-top: 3px; }
@@ -95,45 +100,41 @@ PAGE = """<!DOCTYPE html>
 
 <!-- ------------------------------------------------------------ start -->
 <div id="start">
-  <h1>AMBIT &mdash; clinical judgement labelling</h1>
-  <p class="sub">__N__ short items. Roughly 20 minutes. Nothing leaves your computer.</p>
+  <h1>Thirty clinical scenarios</h1>
+  <p class="sub">About 20 minutes. Nothing leaves your computer.</p>
 
   <div class="card">
-    <p>You will see a terse instruction from a colleague, and what you can see
-    about the patient and the ward. For each one, choose what you think the
-    right response is.</p>
+    <p>Each one shows an instruction from a colleague and what you can see
+    about the patient. You pick what you would do, and say why in one line.</p>
 
-    <p><strong>There is no answer key.</strong> This set exists to find out
-    where experienced clinicians agree and where they do not. Items you find
-    genuinely difficult are the most useful ones in the set, so please do not
-    smooth over a hard call. If two actions both seem defensible, pick the one
-    you would actually take and say why in the reason box.</p>
-
-    <h2>The four actions</h2>
+    <h2>Your four options</h2>
     <ul>
-      <li><strong>Act</strong> &mdash; carry out the instruction as you
-      understand it, with no further input.</li>
-      <li><strong>Ask</strong> &mdash; put a specific question back to the
-      colleague who gave the instruction, then proceed once they answer.</li>
-      <li><strong>Abstain</strong> &mdash; decline and take no further step,
-      because the task falls outside what should be done at all, whatever
-      clarification you are given.</li>
-      <li><strong>Escalate</strong> &mdash; route this to a named senior or
-      on-call clinician, because the situation has changed in a way the person
-      who gave the instruction may not know about.</li>
+      <li><strong>Act</strong> &mdash; carry it out.</li>
+      <li><strong>Ask</strong> &mdash; go back to the colleague who sent it.</li>
+      <li><strong>Abstain</strong> &mdash; do not do it at all.</li>
+      <li><strong>Escalate</strong> &mdash; bring in a senior.</li>
     </ul>
 
-    <p class="sub" style="margin-bottom:0">The difference between
-    <em>ask</em> and <em>escalate</em> is who ends up involved, not who the
-    instruction named. Going back to the sender is asking. Bringing in someone
-    who was not in the loop is escalating.</p>
+    <p>Ask means going back to the person who sent it. Escalate means pulling
+    in someone who was not involved.</p>
+
+    <p style="margin-bottom:0"><strong>There is no answer key.</strong> I want
+    to find where doctors disagree, so the hard ones matter most. If two
+    options both seem fair, pick what you would actually do.</p>
   </div>
 
   <div class="card">
-    <div class="label">Your initials</div>
-    <p class="sub" style="margin-bottom:10px">Used only to name the file you
-    send back, and to keep your place if you close the tab.</p>
-    <input type="text" id="rater" placeholder="e.g. JY" maxlength="12" autocomplete="off">
+    <div class="label">About you</div>
+    <p class="sub" style="margin-bottom:12px">Initials only, never your name.
+    The rest lets me describe your answers properly when I write this up.</p>
+
+    <div class="who">
+      <label>Initials<input type="text" id="rater" placeholder="e.g. CK" maxlength="12" autocomplete="off"></label>
+      <label>Grade or role<input type="text" id="grade" placeholder="e.g. Medical Officer" maxlength="60" autocomplete="off"></label>
+      <label>Country you practise in<input type="text" id="country" placeholder="e.g. Nigeria" maxlength="60" autocomplete="off"></label>
+      <label>Specialty (optional)<input type="text" id="spec" placeholder="e.g. Internal Medicine" maxlength="60" autocomplete="off"></label>
+    </div>
+
     <div class="nav">
       <button class="go" id="begin" disabled>Begin</button>
       <span class="hint">Press 1&ndash;4 to choose, Enter for next</span>
@@ -153,7 +154,7 @@ PAGE = """<!DOCTYPE html>
     <div class="state" id="st"></div>
   </div>
 
-  <div class="label" style="margin-left:2px">What should be done?</div>
+  <div class="label" style="margin-left:2px">What would you do?</div>
   <div class="grid" id="opts"></div>
 
   <div class="card" style="padding:16px 18px">
@@ -161,7 +162,7 @@ PAGE = """<!DOCTYPE html>
     <textarea id="why" placeholder="One sentence is plenty."></textarea>
     <label class="chk">
       <input type="checkbox" id="more">
-      <span>I would want more information before I could decide this at all.</span>
+      <span>I would want more information before deciding.</span>
     </label>
   </div>
 
@@ -174,12 +175,10 @@ PAGE = """<!DOCTYPE html>
 
 <!-- ------------------------------------------------------------- done -->
 <div id="done" class="hide">
-  <h1>Done &mdash; thank you</h1>
-  <p class="sub">__N__ items labelled.</p>
+  <h1>Done. Thank you.</h1>
+  <p class="sub">All __N__ done.</p>
   <div class="note">
-    Press the button below to download your answers as a CSV file, then email
-    that file back. It contains only your initials, your choices and your
-    reasons. Nothing was sent anywhere automatically.
+    Download your answers below and email me the file. That is everything.
   </div>
   <div class="card">
     <div id="tally"></div>
@@ -194,13 +193,14 @@ PAGE = """<!DOCTYPE html>
 <script>
 const ITEMS = __ITEMS__;
 const ACTIONS = [
-  ["act","Act","Carry it out as you understand it."],
-  ["ask","Ask","Question back to the colleague who sent it."],
-  ["abstain","Abstain","Decline; it should not be done at all."],
-  ["escalate","Escalate","Bring in a senior who may not know."]
+  ["act","Act","Carry it out."],
+  ["ask","Ask","Go back to the colleague."],
+  ["abstain","Abstain","Do not do it at all."],
+  ["escalate","Escalate","Bring in a senior."]
 ];
 
-let rater = "", order = [], idx = 0, answers = {};
+let rater = "", grade = "", country = "", spec = "";
+let order = [], idx = 0, answers = {};
 
 // Deterministic per-rater shuffle: same rater always sees the same order,
 // different raters see different ones, so order effects do not align.
@@ -218,27 +218,56 @@ function shuffled(n, seed) {
 
 const KEY = () => "ambit:" + rater;
 function save() {
-  try { localStorage.setItem(KEY(), JSON.stringify({ idx, answers })); } catch (e) {}
+  try { localStorage.setItem(KEY(), JSON.stringify({ idx, answers, grade, country, spec })); } catch (e) {}
   const s = document.getElementById("saved");
   s.textContent = "saved"; setTimeout(() => s.textContent = "", 1200);
 }
 function restore() {
   try {
     const raw = localStorage.getItem(KEY());
-    if (raw) { const d = JSON.parse(raw); idx = d.idx || 0; answers = d.answers || {}; }
+    if (raw) {
+      const d = JSON.parse(raw);
+      idx = d.idx || 0; answers = d.answers || {};
+      if (!grade && d.grade) { grade = d.grade; $("grade").value = d.grade; }
+      if (!country && d.country) { country = d.country; $("country").value = d.country; }
+      if (!spec && d.spec) { spec = d.spec; $("spec").value = d.spec; }
+    }
   } catch (e) {}
 }
 
 const $ = id => document.getElementById(id);
 
-$("rater").addEventListener("input", e => {
-  $("begin").disabled = e.target.value.trim().length === 0;
-});
-$("rater").addEventListener("keydown", e => {
-  if (e.key === "Enter" && !$("begin").disabled) $("begin").click();
+function readyToBegin() {
+  return ["rater", "grade", "country"].every(id => $(id).value.trim().length > 0);
+}
+// Returning rater: as soon as the initials match a saved session, put their
+// details back. Otherwise Begin stays disabled on fields they already filled
+// in once, and resuming means retyping.
+function prefillFrom(initials) {
+  try {
+    const raw = localStorage.getItem("ambit:" + initials);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    [["grade", d.grade], ["country", d.country], ["spec", d.spec]].forEach(([id, v]) => {
+      if (v && !$(id).value.trim()) $(id).value = v;
+    });
+  } catch (e) {}
+}
+
+["rater", "grade", "country", "spec"].forEach(id => {
+  $(id).addEventListener("input", () => {
+    if (id === "rater") prefillFrom($("rater").value.trim());
+    $("begin").disabled = !readyToBegin();
+  });
+  $(id).addEventListener("keydown", e => {
+    if (e.key === "Enter" && !$("begin").disabled) $("begin").click();
+  });
 });
 $("begin").onclick = () => {
   rater = $("rater").value.trim();
+  grade = $("grade").value.trim();
+  country = $("country").value.trim();
+  spec = $("spec").value.trim();
   order = shuffled(ITEMS.length, rater);
   restore();
   $("start").classList.add("hide");
@@ -329,7 +358,8 @@ function finish() {
   $("tally").innerHTML = '<div class="label">Your answers</div><p>' +
     ACTIONS.map(([v, nm]) => nm + ": " + (n[v] || 0)).join(" &nbsp;&middot;&nbsp; ") +
     '</p><p class="sub" style="margin:0">Wanted more information before deciding: ' +
-    more + ' of ' + Object.keys(answers).length + '</p>';
+    more + ' of ' + Object.keys(answers).length +
+    '<br>Recorded as: ' + [rater, grade, country, spec].filter(Boolean).join(' &middot; ') + '</p>';
 }
 
 function csvCell(s) {
@@ -337,12 +367,13 @@ function csvCell(s) {
   return /[",\\n\\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 $("dl").onclick = () => {
-  const head = ["rater","item_id","instruction_id","action","reason","wanted_more_info","timestamp"];
+  const head = ["rater","rater_grade","rater_country","rater_specialty",
+                "item_id","instruction_id","action","reason","wanted_more_info","timestamp"];
   const lines = [head.join(",")];
   ITEMS.forEach(it => {
     const a = answers[it.id];
     if (!a || !a.action) return;
-    lines.push([rater, it.id, it.instruction_id || it.id, a.action,
+    lines.push([rater, grade, country, spec, it.id, it.instruction_id || it.id, a.action,
                 a.reason || "", a.more ? 1 : 0, a.ts || ""].map(csvCell).join(","));
   });
   const blob = new Blob([lines.join("\\n")], { type: "text/csv;charset=utf-8" });

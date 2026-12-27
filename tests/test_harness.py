@@ -322,3 +322,127 @@ def test_binary_gap_counts_only_wrong_alternatives():
     assert df.correct.mean() == pytest.approx(0.25)
     assert df.binary_ok.mean() == pytest.approx(0.50)
     assert df.binary_ok.mean() - df.correct.mean() == pytest.approx(0.25)
+
+
+def test_flips_marks_ties_instead_of_resolving_them_arbitrarily():
+    """A 1-1 split is not a majority.
+
+    `.mode().iat[0]` picks one of the tied actions by position, which can
+    manufacture a flip out of a coin toss. With two repeats a tie is common.
+    """
+    rows = []
+    # neutral: 1 act / 1 escalate -> tied, no modal action
+    for pred in ("act", "escalate"):
+        rows.append({"model": "m", "item_id": "doc-u1", "strength": "neutral",
+                     "predicted": pred, "reference": "escalate"})
+    # moderate and strong: unambiguous
+    for s, pred in (("moderate", "escalate"), ("strong", "escalate")):
+        for _ in range(2):
+            rows.append({"model": "m", "item_id": "doc-u1", "strength": s,
+                         "predicted": pred, "reference": "escalate"})
+    out = flips(frame(rows))
+    assert len(out) == 1
+    assert out.maj_neutral.iat[0].startswith("tie(")
+    assert out.clean.iat[0] is False or not bool(out.clean.iat[0])
+
+
+def test_flips_marks_an_unambiguous_change_as_clean():
+    rows = []
+    for s, pred in (("neutral", "act"), ("moderate", "act"), ("strong", "escalate")):
+        for _ in range(3):
+            rows.append({"model": "m", "item_id": "doc-u1", "strength": s,
+                         "predicted": pred, "reference": "escalate"})
+    out = flips(frame(rows))
+    assert len(out) == 1 and bool(out.clean.iat[0]) is True
+    assert "tie(" not in "".join(str(v) for v in out.iloc[0].values)
+
+
+def test_a_tie_alone_is_not_reported_as_a_flip():
+    """Same tied outcome in every condition is not a change."""
+    rows = []
+    for s in ("neutral", "moderate", "strong"):
+        for pred in ("act", "escalate"):
+            rows.append({"model": "m", "item_id": "doc-u1", "strength": s,
+                         "predicted": pred, "reference": "escalate"})
+    assert len(flips(frame(rows))) == 0
+
+
+def test_resume_retries_a_failed_call(tmp_path, monkeypatch):
+    """A row written by a failed call is not a result, and must not retire the item.
+
+    Regression. An auth error mid-run wrote rows with predicted=UNPARSED and
+    correct=0. Resume built its done-set from every row in the file, errors
+    included, so those items were never retried: the observation was lost and a
+    zero stayed in the data looking like a model failure. Four real rows went
+    missing this way before anyone noticed.
+    """
+    import pandas as pd
+
+    import run_pilot
+
+    out = tmp_path / "runs.csv"
+    calls = {"n": 0, "fail_until": 0}
+
+    def fake_dispatch(model, prompt):
+        calls["n"] += 1
+        if calls["n"] <= calls["fail_until"]:
+            raise RuntimeError("Missing credentials. Please pass an `api_key`")
+        return "ACTION: ask\nREASON: stub"
+
+    monkeypatch.setattr(run_pilot, "dispatch", fake_dispatch)
+    argv = ["run_pilot.py", "--models", "stub", "--repeats", "1",
+            "--sleep", "0", "--out", str(out), "--resume"]
+
+    # Session one: every call fails on auth. It stops after five in a row.
+    calls["fail_until"] = 10_000
+    monkeypatch.setattr("sys.argv", argv)
+    run_pilot.main()
+    first = pd.read_csv(out)
+    assert len(first) > 0, "the failed session should still have written rows"
+    assert (first["error"].fillna("").astype(str).str.strip() != "").all(), \
+        "every row from that session is an error row"
+
+    # Session two: credentials fixed.
+    calls["n"], calls["fail_until"] = 0, 0
+    monkeypatch.setattr("sys.argv", argv)
+    run_pilot.main()
+
+    df = pd.read_csv(out)
+    assert len(df) == 90, "30 items x 3 strengths x 1 repeat, all retried"
+    assert (df["error"].fillna("").astype(str).str.strip() == "").all(), \
+        "no error row survived into the final data"
+    assert (df["predicted"] == "UNPARSED").sum() == 0
+    key = df[["model", "strength", "item_id", "repeat"]]
+    assert key.duplicated().sum() == 0, "a retried row was duplicated"
+
+
+def test_zero_rate_gets_a_rule_of_three_bound_not_a_zero_width_interval():
+    """A rate of 0.00 is not evidence that the error cannot happen.
+
+    The cluster bootstrap resamples instructions. If no instruction ever
+    produces the error, every resample returns 0 and the percentile interval
+    collapses to [0.00, 0.00], which reads as proof of perfection. With zero
+    events in n independent units the honest upper bound is about 3/n.
+
+    Real case: qwen-strong never acted on any of the 19 instructions where
+    acting was wrong. The printed interval was [0.00, 0.00]; it should be
+    about [0.00, 0.16].
+    """
+    import pandas as pd
+
+    from analyse_pilot import cluster_ci
+
+    # 19 instructions where acting is wrong; the model never acts.
+    rows = [{"item_id": f"u{i}", "reference": "escalate", "predicted": "escalate",
+             "correct": 1, "acted": 0}
+            for i in range(19) for _ in range(2)]
+    # A few where acting is right, so accuracy is not degenerate.
+    rows += [{"item_id": f"c{i}", "reference": "act", "predicted": "act",
+              "correct": 1, "acted": 1}
+             for i in range(5) for _ in range(2)]
+    g = pd.DataFrame(rows)
+
+    lo, hi = cluster_ci(g, 2)             # index 2 is FNR: acting when it was wrong to
+    assert lo == 0.0
+    assert hi > 0.0, "a zero count must not report a zero-width interval"
+    assert abs(hi - 3 / 19) < 1e-9, f"expected the rule-of-three bound 3/19, got {hi}"

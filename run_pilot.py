@@ -216,10 +216,23 @@ def main():
     rows, already = [], set()
     if args.resume and out.exists():
         prev = pd.read_csv(out)
+        # A call that errored (auth, network, a transient 500) wrote a row with
+        # predicted=UNPARSED and correct=0. Those are not results. Counting them
+        # as done would retire the item permanently on the next resume and leave
+        # a zero in the data that looks like a model failure. Drop them so they
+        # are paid for once, properly, instead of never.
+        if "error" in prev.columns:
+            bad = prev["error"].fillna("").astype(str).str.strip() != ""
+        else:
+            bad = pd.Series(False, index=prev.index)
+        n_bad = int(bad.sum())
+        prev = prev[~bad]
         rows = prev.to_dict("records")
         already = {(r["model"], r["strength"], r["item_id"], int(r["repeat"]))
                    for r in rows}
         print(f"resuming: {len(already)} runs already in {out}")
+        if n_bad:
+            print(f"  dropped {n_bad} failed row(s); they will be retried")
 
     plan = [(m, s, it, rep)
             for m in args.models

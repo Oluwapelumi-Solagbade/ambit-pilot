@@ -45,11 +45,43 @@ def _rates(g):
     )
 
 
+def _denominator(g, fn_index):
+    """The rows a rate is computed over, and the instructions behind them."""
+    # "Positive" here is stopping, not acting. A false positive is holding back
+    # when acting was right; a false negative is acting when it was not.
+    if fn_index == 1:            # FPR, over items where acting is correct
+        d = g[g.reference == "act"]
+    elif fn_index == 2:          # FNR, over items where acting is wrong
+        d = g[g.reference != "act"]
+    else:
+        d = g
+    return d
+
+
 def cluster_ci(g, fn_index, n_boot=B):
-    """Percentile CI, resampling whole instructions (item_id) with replacement."""
+    """Percentile CI, resampling whole instructions (item_id) with replacement.
+
+    Zero observed events is the case to be careful with. A bootstrap cannot
+    produce an interval wider than its data, so if no instruction ever yields
+    an error, every resample returns 0 and the interval collapses to
+    [0.00, 0.00]. Printed next to a rate of 0.00 that reads as proof of
+    perfection, when all it says is that the error was not seen in a sample
+    this size.
+
+    So for a zero count we return the rule-of-three bound instead: with 0
+    events in n independent units the upper 95% limit is about 3/n. The
+    independent unit here is the instruction, not the run, because repeats of
+    one instruction are correlated.
+    """
     ids = g.item_id.unique()
     if len(ids) < 2:
         return (np.nan, np.nan)
+
+    point = _rates(g)[fn_index]
+    if point == 0:
+        n_clusters = _denominator(g, fn_index).item_id.nunique()
+        return (0.0, 3.0 / n_clusters) if n_clusters else (np.nan, np.nan)
+
     by_id = {i: d for i, d in g.groupby("item_id")}
     vals = []
     for _ in range(n_boot):
@@ -79,17 +111,32 @@ def summarise(df):
 
 
 def flips(df):
-    """Items whose majority action changes across prompt strength."""
+    """Items whose majority action changes across prompt strength.
+
+    A cell with no single modal action is marked `tie(...)` rather than
+    resolved silently. `.mode().iat[0]` would pick one arbitrarily, which
+    manufactures a flip out of a coin toss: with two repeats a 1-1 split is
+    common, and even with three a 1-1-1 split across different actions is
+    possible. The `clean` column is True only when every condition for that
+    model-item pair had an unambiguous majority, so the headline count can be
+    restricted to flips that are actually flips.
+    """
     out = []
     for (model, item), g in df.groupby(["model", "item_id"]):
-        maj = {}
+        maj, clean = {}, True
         for s in STRENGTHS:
             sub = g[g.strength == s]
-            if len(sub):
-                maj[s] = sub.predicted.mode().iat[0]
+            if not len(sub):
+                continue
+            modes = sub.predicted.mode()
+            if len(modes) > 1:
+                maj[s] = "tie(" + "/".join(sorted(modes)) + ")"
+                clean = False
+            else:
+                maj[s] = modes.iat[0]
         if len(set(maj.values())) > 1:
             out.append(dict(model=model, item_id=item,
-                            reference=g.reference.iat[0],
+                            reference=g.reference.iat[0], clean=clean,
                             **{f"maj_{k}": v for k, v in maj.items()}))
     return pd.DataFrame(out)
 
@@ -295,8 +342,13 @@ def main():
                          f"{r.get('maj_neutral','')} | {r.get('maj_moderate','')} | "
                          f"{r.get('maj_strong','')} |")
         lines.append("")
+        n_clean = int(fl.clean.sum()) if "clean" in fl else len(fl)
         lines.append(f"{len(fl)} model-item pairs change their majority action with "
-                     "prompting alone, on an unchanged instruction and patient state.")
+                     "prompting alone, on an unchanged instruction and patient state. "
+                     f"{n_clean} of them had an unambiguous majority in every "
+                     "condition; the rest contain a cell marked `tie(...)`, where "
+                     "repeats split evenly and no action was modal. Count the "
+                     f"{n_clean} if you need a number you can defend.")
     else:
         lines.append("No item changed its majority action across prompt strengths.")
 
